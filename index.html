@@ -79,7 +79,7 @@ const JP=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,
 const $=id=>document.getElementById(id);
 const norm=s=>s.replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/^ال/,"").toLowerCase();
 const KEY="mushaf_madinah_v1";
-let S={page:1,marks:[],zi:2,awake:true,fill:true,tf:true,fs:19,night:false,rc:"Minshawy_Murattal_128kbps",rate:1,ar:1,rr:1,gap:0};
+let S={page:1,marks:[],zi:2,awake:true,fill:true,tf:true,fs:19,night:false,tsD:"سبحان الله",tsC:0,tsT:33,tsR:0,tsTot:{},rc:"Minshawy_Murattal_128kbps",rate:1,ar:1,rr:1,gap:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 S.marks=S.marks.filter(m=>m&&m.p).map(m=>{if(m.h===undefined){m.y=(m.y||0.5)-0.0227;m.h=0.0453}return m});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -217,7 +217,33 @@ async function renderQuarters(B){B.textContent="جاري التحميل…";let 
 let ADP=null,dsel=null;
 function loadAD(){if(window.AD)return Promise.resolve(window.AD);
  if(!ADP)ADP=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="ad.js";sc.onload=()=>ok(window.AD);sc.onerror=()=>{ADP=null;no()};document.head.appendChild(sc)});return ADP}
-async function renderDua(B){B.textContent="جاري التحميل…";let A;try{A=await loadAD()}catch(e){B.textContent="تعذّر تحميل الأدعية — يحتاج اتصالًا مرة واحدة";return}
+function renderTasbih(B){
+ B.appendChild(item("‹ رجوع للأدعية","",()=>{dsel=null;render()}));
+ const DH=["سبحان الله","الحمد لله","الله أكبر","لا إله إلا الله","أستغفر الله","سبحان الله وبحمده","سبحان الله العظيم","لا حول ولا قوة إلا بالله","اللهم صلِّ وسلم على نبينا محمد","حر"];
+ const w=document.createElement("div");w.style.cssText="text-align:center;padding:6px 0 20px";
+ const sel=document.createElement("select");sel.style.cssText="font-size:18px;padding:9px;border:2px solid var(--g);border-radius:10px;max-width:100%";
+ const names=DH.slice(0,-1);if(!names.includes(S.tsD))names.push(S.tsD);
+ names.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;if(n==S.tsD)o.selected=true;sel.appendChild(o)});
+ const free=document.createElement("option");free.value="__free";free.textContent="ذكر آخر (اكتبه)…";sel.appendChild(free);
+ const tot=document.createElement("div");tot.style.cssText="font-size:13px;color:#555;margin:8px 0";
+ const rnd=document.createElement("div");rnd.style.cssText="font-size:14px;color:var(--g);margin:6px 0";
+ const big=document.createElement("button");big.style.cssText="width:230px;height:230px;border-radius:50%;border:8px solid var(--g);background:#fff;font-size:68px;font-weight:bold;color:var(--g);margin:10px auto;display:block;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent";
+ const row=document.createElement("div");row.style.cssText="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap";
+ const tsel=document.createElement("select");tsel.style.cssText="font-size:16px;padding:8px;border:2px solid var(--g);border-radius:10px";
+ [[33,"الهدف 33"],[99,"الهدف 99"],[100,"الهدف 100"],[500,"الهدف 500"],[1000,"الهدف 1000"],[0,"بدون هدف ∞"]].forEach(o=>{const x=document.createElement("option");x.value=o[0];x.textContent=o[1];if(o[0]==S.tsT)x.selected=true;tsel.appendChild(x)});
+ const rs=document.createElement("button");rs.className="it";rs.style.cssText="width:auto;margin:0;padding:9px 16px";rs.textContent="↺ تصفير";
+ const draw=()=>{big.textContent=S.tsC;tot.textContent="إجمالي «"+S.tsD+"»: "+(S.tsTot[S.tsD]||0);rnd.textContent=S.tsT?("جولات مكتملة: "+S.tsR+" (كل جولة "+S.tsT+")"):""};
+ const tap=e=>{e.preventDefault();S.tsC++;S.tsTot[S.tsD]=(S.tsTot[S.tsD]||0)+1;let done=false;
+  if(S.tsT&&S.tsC>=S.tsT){done=true;S.tsR++;S.tsC=0}
+  try{navigator.vibrate&&navigator.vibrate(done?[80,60,80]:12)}catch(x){}
+  save();draw();if(done)toast("اكتمل الهدف "+S.tsT+" ✅ — تقبّل الله")};
+ big.addEventListener("pointerdown",tap);big.addEventListener("keydown",e=>{if(e.key==" "||e.key=="Enter")tap(e)});
+ sel.onchange=()=>{if(sel.value=="__free"){const v=prompt("اكتب الذكر:");if(v&&v.trim()){S.tsD=v.trim().slice(0,60);}S.tsC=0;S.tsR=0;save();render();return}S.tsD=sel.value;S.tsC=0;S.tsR=0;save();draw()};
+ tsel.onchange=()=>{S.tsT=+tsel.value;S.tsC=0;S.tsR=0;save();draw()};
+ rs.onclick=()=>{S.tsC=0;S.tsR=0;save();draw()};
+ row.appendChild(tsel);row.appendChild(rs);
+ [sel,tot,big,rnd,row].forEach(x=>w.appendChild(x));B.appendChild(w);draw()}
+async function renderDua(B){if(dsel==="tasbih")return renderTasbih(B);B.textContent="جاري التحميل…";let A;try{A=await loadAD()}catch(e){B.textContent="تعذّر تحميل الأدعية — يحتاج اتصالًا مرة واحدة";return}
  B.textContent="";
  if(dsel!==null){const c=A[dsel];
   B.appendChild(item("‹ رجوع للأدعية","",()=>{dsel=null;render()}));
@@ -233,6 +259,7 @@ async function renderDua(B){B.textContent="جاري التحميل…";let A;try
  const draw=()=>{L.innerHTML="";const k=norm(q.value.trim());
   if(!k){const t=document.createElement("div");t.textContent="⭐ الأكثر استخدامًا";t.style.cssText="margin:4px 4px 8px;font-weight:bold";L.appendChild(t);
    fav.forEach(n=>{const i=A.findIndex(c=>c.n==n);if(i>=0)L.appendChild(item(n,"",()=>{dsel=i;render()}))});
+   L.appendChild(item("📿 السبحة (عداد)","اضغط للعدّ",()=>{dsel="tasbih";render()}));
    const t2=document.createElement("div");t2.textContent="📚 كل أبواب حصن المسلم";t2.style.cssText="margin:12px 4px 8px;font-weight:bold";L.appendChild(t2)}
   A.forEach((c,i)=>{if(!k||norm(c.n).includes(k)||c.a.some(x=>norm(x[0]).includes(k)))L.appendChild(item(c.n,c.a.length+" ",()=>{dsel=i;render()}))})};
  q.oninput=draw;draw()}
