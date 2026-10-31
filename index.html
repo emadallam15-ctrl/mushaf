@@ -245,6 +245,7 @@ function renderTasbih(B){
  [sel,tot,big,rnd,row].forEach(x=>w.appendChild(x));B.appendChild(w);draw()}
 async function renderDua(B){if(dsel==="tasbih")return renderTasbih(B);B.textContent="جاري التحميل…";let A;try{A=await loadAD()}catch(e){B.textContent="تعذّر تحميل الأدعية — يحتاج اتصالًا مرة واحدة";return}
  B.textContent="";
+ if(dsel==="t"){renderTasbih(B);return}
  if(dsel!==null){const c=A[dsel];
   B.appendChild(item("‹ رجوع للأدعية","",()=>{dsel=null;render()}));
   const h=document.createElement("h3");h.textContent=c.n;h.style.cssText="margin:10px 4px;color:var(--g)";B.appendChild(h);
@@ -253,6 +254,7 @@ async function renderDua(B){if(dsel==="tasbih")return renderTasbih(B);B.textCont
    d.textContent=x[0];if(x[1]>1){const b=document.createElement("div");b.textContent="التكرار: "+x[1]+" مرات";b.style.cssText="font-size:13px;color:var(--g);margin-top:4px";d.appendChild(b)}B.appendChild(d)});
   B.scrollTop=0;return}
  B.appendChild(item("‹ القائمة الرئيسية","",()=>openPanel("h")));
+ B.appendChild(item("📿 السبحة الإلكترونية","عدّاد بالضغط",()=>{dsel="t";render()}));
  const q=document.createElement("input");q.id="q";q.placeholder="ابحث في الأدعية والأذكار…";B.appendChild(q);
  const L=document.createElement("div");B.appendChild(L);
  const fav=["دعاء ختم القرآن","أذكار الصباح والمساء","دعاء السفر","دعاء صلاة الاستخارة"];
@@ -358,6 +360,32 @@ function renderAbout(B){
  B.appendChild(d)}
 function applyNight(){document.documentElement.classList.toggle("night",!!S.night);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.night?"#0a2a20":"#1f5c46"}
 applyNight();
+
+/* السبحة الإلكترونية */
+const TD=["سُبْحَانَ اللَّهِ","الْحَمْدُ لِلَّهِ","اللَّهُ أَكْبَرُ","لَا إِلَهَ إِلَّا اللَّهُ","سُبْحَانَ اللَّهِ وَبِحَمْدِهِ","أَسْتَغْفِرُ اللَّهَ","لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ","اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ","ذِكْرٌ حُرّ"];
+function tsb(){if(!S.tsb)S.tsb={c:0,r:0,t:33,d:0,tot:{}};return S.tsb}
+function renderTasbih(B){const T=tsb();
+ B.appendChild(item("‹ الأدعية","",()=>{dsel=null;render()}));
+ const h=document.createElement("h3");h.textContent="📿 السبحة الإلكترونية";h.style.cssText="margin:10px 4px;color:var(--g);text-align:center";B.appendChild(h);
+ const ch=document.createElement("div");ch.style.cssText="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px";
+ TD.forEach((x,i)=>{const b=document.createElement("button");b.textContent=x;b.style.cssText="padding:6px 10px;border-radius:16px;border:1px solid var(--g);font-size:14px;cursor:pointer;background:"+(T.d==i?"var(--g)":"#fff")+";color:"+(T.d==i?"#fff":"#000");b.onclick=()=>{T.d=i;T.c=0;T.r=0;save();render()};ch.appendChild(b)});
+ B.appendChild(ch);
+ const nm=document.createElement("div");nm.textContent=TD[T.d];nm.style.cssText="text-align:center;font-size:24px;line-height:2;margin-bottom:4px";B.appendChild(nm);
+ const big=document.createElement("button");big.id="tsbBig";big.style.cssText="display:block;margin:6px auto;width:210px;height:210px;border-radius:50%;border:8px solid #0d3b2d;background:radial-gradient(circle at 35% 30%,#2f8a69,#1f5c46);color:#fff;font-size:64px;font-weight:bold;cursor:pointer;touch-action:manipulation;box-shadow:0 6px 18px #0004;user-select:none;-webkit-user-select:none";
+ const info=document.createElement("div");info.style.cssText="text-align:center;font-size:15px;color:#444;line-height:1.9;margin-top:8px";
+ const draw=()=>{big.textContent=T.c;const k=TD[T.d];info.innerHTML="الهدف: <b>"+(T.t||"بلا حد")+"</b> · الدورات المكتملة: <b>"+T.r+"</b><br>المجموع الكلي لهذا الذكر: <b>"+((T.tot[k]||0))+"</b>"};
+ big.onclick=()=>{T.c++;const k=TD[T.d];T.tot[k]=(T.tot[k]||0)+1;
+  if(T.t&&T.c>=T.t){T.r++;T.c=0;try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}toast("اكتملت دورة ✅ ("+T.t+")")}else{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+  save();draw()};
+ B.appendChild(big);B.appendChild(info);draw();
+ const tg=document.createElement("div");tg.style.cssText="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0";
+ [[33,"33"],[100,"100"],[1000,"1000"],[0,"بلا حد"]].forEach(([v,l])=>{const b=document.createElement("button");b.textContent="الهدف: "+l;b.style.cssText="padding:7px 12px;border-radius:10px;border:1px solid #999;background:"+(T.t==v?"var(--g)":"#fff")+";color:"+(T.t==v?"#fff":"#000")+";font-size:14px;cursor:pointer";b.onclick=()=>{T.t=v;T.c=0;save();render()};tg.appendChild(b)});B.appendChild(tg);
+ const row=document.createElement("div");row.style.cssText="display:flex;gap:8px;justify-content:center";
+ const mk=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.style.cssText="padding:9px 14px;border-radius:10px;border:0;background:#c0392b;color:#fff;font-size:15px;cursor:pointer";b.onclick=f;row.appendChild(b)};
+ mk("↩ تراجع",()=>{if(T.c>0){T.c--;const k=TD[T.d];T.tot[k]=Math.max(0,(T.tot[k]||1)-1);save();draw()}});
+ mk("تصفير العدّاد",()=>{T.c=0;T.r=0;save();draw()});
+ mk("تصفير المجموع",()=>{if(confirm("تصفير المجموع الكلي لكل الأذكار؟")){T.tot={};T.c=0;T.r=0;save();draw()}});
+ B.appendChild(row)}
 /* الفهرس */
 let tab="s";
 function closePanel(){$("panel").style.display="none"}
@@ -372,7 +400,7 @@ function render(){const B=$("body");B.innerHTML="";
   B.appendChild(item("🔍 بحث","السور · الأجزاء · الآيات · الكلمات · الأرباع · الصفحة",()=>openPanel(lastS)));
   B.appendChild(item("⭐ العلامات","أماكن الوقوف",()=>openPanel("m")));
   B.appendChild(item("🎧 التلاوة والتكرار للحفظ","المنشاوي · الشريم",()=>openPanel("r")));
-  B.appendChild(item("🤲 الأدعية والأذكار","ختم القرآن · الصباح والمساء · السفر · الاستخارة…",()=>{dsel=null;openPanel("d")}));
+  B.appendChild(item("🤲 الأدعية والأذكار","السبحة · ختم القرآن · الصباح والمساء · السفر…",()=>{dsel=null;openPanel("d")}));
   B.appendChild(item("⚙ الإعدادات","الشاشة · التفسير · الوضع الليلي · حول البرنامج",()=>openPanel("o")))}
  else if(tab=="s"){const q=document.createElement("input");q.id="q";q.placeholder="ابحث باسم السورة…";B.appendChild(q);
   const L=document.createElement("div");B.appendChild(L);
