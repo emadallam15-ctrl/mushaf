@@ -47,6 +47,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #pl button{background:rgba(255,255,255,.18);border:0;color:#fff;min-width:38px;height:34px;border-radius:8px;font-size:16px;cursor:pointer}
 #pl select{background:#fff;color:#000;border:0;border-radius:6px;padding:4px;font-size:13px}
 #phl{position:absolute;display:none;left:9%;width:82%;background:rgba(30,150,255,.28);mix-blend-mode:multiply;border-radius:4px;pointer-events:none}
+html.night{filter:invert(.9) hue-rotate(180deg);background:#fff}
 </style></head><body>
 <div id="bar">
  <button id="bIdx" title="الفهرس">☰</button>
@@ -60,7 +61,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 </div>
 <div id="view"><div id="wrap"><img id="im" alt=""><div id="hl"></div><div id="phl"></div></div></div>
 <div id="panel">
- <div id="tabs"><button data-t="s">السور</button><button data-t="j">الأجزاء</button><button data-t="a">آية/كلمة</button><button data-t="q">الأرباع</button><button data-t="p">صفحة</button><button data-t="m">العلامات</button><button data-t="o">⚙ خيارات</button></div>
+ <div id="tabs"><button data-t="h">‹ القائمة</button><button data-t="s">السور</button><button data-t="j">الأجزاء</button><button data-t="a">آية/كلمة</button><button data-t="q">الأرباع</button><button data-t="p">صفحة</button></div>
  <div id="body"></div>
 </div>
 <div id="sheet"><div id="sh"><b id="st"></b><button id="smk" title="علّم هنا: وقفت عند هذه الآية">📍</button><button id="spl" title="استمع للآية">▶</button><button id="sfm" title="تصغير الخط">أ-</button><button id="sfp" title="تكبير الخط">أ+</button><button id="sprv" title="الآية السابقة">›</button><button id="snx" title="الآية التالية">‹</button><button id="sx">✕</button></div><div id="sb"></div></div>
@@ -78,7 +79,7 @@ const JP=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,
 const $=id=>document.getElementById(id);
 const norm=s=>s.replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/^ال/,"").toLowerCase();
 const KEY="mushaf_madinah_v1";
-let S={page:1,marks:[],zi:2,awake:true,fill:true,tf:true,fs:19,rc:"Minshawy_Murattal_128kbps",rate:1,ar:1,rr:1,gap:0};
+let S={page:1,marks:[],zi:2,awake:true,fill:true,tf:true,fs:19,night:false,rc:"Minshawy_Murattal_128kbps",rate:1,ar:1,rr:1,gap:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 S.marks=S.marks.filter(m=>m&&m.p).map(m=>{if(m.h===undefined){m.y=(m.y||0.5)-0.0227;m.h=0.0453}return m});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -225,7 +226,7 @@ async function renderDua(B){B.textContent="جاري التحميل…";let A;try
   c.a.forEach(x=>{const d=document.createElement("div");d.style.cssText="background:#fff;border:1px solid #cfc6ad;border-radius:10px;padding:12px 14px;margin-bottom:8px;line-height:2.1;font-size:19px;text-align:right";
    d.textContent=x[0];if(x[1]>1){const b=document.createElement("div");b.textContent="التكرار: "+x[1]+" مرات";b.style.cssText="font-size:13px;color:var(--g);margin-top:4px";d.appendChild(b)}B.appendChild(d)});
   B.scrollTop=0;return}
- B.appendChild(item("‹ رجوع للخيارات","",()=>openPanel("o")));
+ B.appendChild(item("‹ القائمة الرئيسية","",()=>openPanel("h")));
  const q=document.createElement("input");q.id="q";q.placeholder="ابحث في الأدعية والأذكار…";B.appendChild(q);
  const L=document.createElement("div");B.appendChild(L);
  const fav=["دعاء ختم القرآن","أذكار الصباح والمساء","دعاء السفر","دعاء صلاة الاستخارة"];
@@ -287,7 +288,7 @@ async function dlSurah(s,box){const n=MM.cnt[s-1],c=await caches.open(AUC),base=
  async function w(){while(next<n){const i=base+next++;const u=aurl(i);try{if(!(await c.match(u))){const r=await fetch(u);if(!r.ok)throw 0;await c.put(u,r)}}catch(e){fail++}done++;box.textContent="جاري التحميل "+Math.round(done/n*100)+"%"}}
  await Promise.all([w(),w(),w(),w()]);box.textContent=fail?"اكتمل مع "+fail+" ملف فاشل — أعد المحاولة":"✅ تم تحميل السورة للاستخدام بدون نت"}
 async function renderRecite(B){
- B.appendChild(item("‹ رجوع للخيارات","",()=>openPanel("o")));
+ B.appendChild(item("‹ القائمة الرئيسية","",()=>openPanel("h")));
  const h=document.createElement("h3");h.textContent="🎧 التلاوة والتكرار للحفظ";h.style.cssText="margin:10px 4px;color:var(--g)";B.appendChild(h);
  const n=document.createElement("p");n.style.cssText="font-size:13px;color:#555;line-height:1.8;margin:0 4px 10px";
  n.textContent="اضغط على أي آية في الصفحة ثم ▶ لتبدأ التلاوة من عندها. من شريط التشغيل (⚙) اضبط تكرار الآية، وحدّد مقطعًا (بداية ونهاية) وكرّره عدد مرات، مع سرعة وفاصل للترديد. الصوت يُبَثّ من الإنترنت.";B.appendChild(n);
@@ -302,7 +303,7 @@ async function renderRecite(B){
 
 /* حول البرنامج */
 function renderAbout(B){
- B.appendChild(item("‹ رجوع للخيارات","",()=>openPanel("o")));
+ B.appendChild(item("‹ رجوع للإعدادات","",()=>openPanel("o")));
  const d=document.createElement("div");d.style.cssText="line-height:2;font-size:16px;padding:4px 6px 30px;text-align:right";
  d.innerHTML=`<h2 style="color:var(--g);margin:10px 0 2px;text-align:center">مصحف المدينة</h2>
 <p style="text-align:center;color:#555;margin:0 0 14px;font-size:14px">مصحف + تفسير + تلاوة + أذكار — يعمل بدون إنترنت</p>
@@ -328,16 +329,25 @@ function renderAbout(B){
 </ul>
 <p style="text-align:center;margin-top:18px;color:#777;font-size:13px">اللهم اجعله خالصًا لوجهك الكريم، وانفع به</p>`;
  B.appendChild(d)}
+function applyNight(){document.documentElement.classList.toggle("night",!!S.night);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=S.night?"#0a2a20":"#1f5c46"}
+applyNight();
 /* الفهرس */
 let tab="s";
 function closePanel(){$("panel").style.display="none"}
-function openPanel(t){tab=t||tab;$("panel").style.display="flex";
+const SRCH=["s","j","a","q","p"];let lastS="s";
+function openPanel(t){tab=t||"h";if(SRCH.includes(tab))lastS=tab;$("panel").style.display="flex";$("tabs").style.display=SRCH.includes(tab)?"flex":"none";
  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab));render()}
-$("bIdx").onclick=()=>{$("panel").style.display=="flex"?closePanel():openPanel()};
+$("bIdx").onclick=()=>{$("panel").style.display=="flex"?closePanel():openPanel("h")};
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>openPanel(b.dataset.t));
 function item(txt,sub,fn){const b=document.createElement("button");b.className="it";b.innerHTML="<span>"+txt+"</span><small>"+sub+"</small>";b.onclick=fn;return b}
 function render(){const B=$("body");B.innerHTML="";
- if(tab=="s"){const q=document.createElement("input");q.id="q";q.placeholder="ابحث باسم السورة…";B.appendChild(q);
+ if(tab=="h"){
+  B.appendChild(item("🔍 بحث","السور · الأجزاء · الآيات · الكلمات · الأرباع · الصفحة",()=>openPanel(lastS)));
+  B.appendChild(item("⭐ العلامات","أماكن الوقوف",()=>openPanel("m")));
+  B.appendChild(item("🎧 التلاوة والتكرار للحفظ","المنشاوي · الشريم",()=>openPanel("r")));
+  B.appendChild(item("🤲 الأدعية والأذكار","ختم القرآن · الصباح والمساء · السفر · الاستخارة…",()=>{dsel=null;openPanel("d")}));
+  B.appendChild(item("⚙ الإعدادات","الشاشة · التفسير · الوضع الليلي · حول البرنامج",()=>openPanel("o")))}
+ else if(tab=="s"){const q=document.createElement("input");q.id="q";q.placeholder="ابحث باسم السورة…";B.appendChild(q);
   const L=document.createElement("div");B.appendChild(L);
   const draw=()=>{L.innerHTML="";const k=norm(q.value.trim());let c=0;
    SN.forEach((n,i)=>{if(!k||norm(n).includes(k)){c++;L.appendChild(item((i+1)+". سورة "+n,"صفحة "+SP[i],()=>show(SP[i])))}});
@@ -354,18 +364,20 @@ function render(){const B=$("body");B.innerHTML="";
   B.appendChild(item("اذهب للصفحة","",()=>show(+q.value)));
   B.appendChild(item("مقدمة وملاحق المصحف","",()=>show(LAST+1)));
   B.appendChild(item("أول المصحف (الفاتحة)","",()=>show(1)));
-  if(DP)B.appendChild(item("📲 تثبيت التطبيق على الشاشة","",()=>DP.prompt()));
-  if(WEB)B.appendChild(item("العمل بدون إنترنت",localStorage.getItem(OK)?"✅ جاهز":"⏳ لم يكتمل تحميل الصفحات بعد",()=>offlineAll()))}
+}
  else if(tab=="o"){
+  B.appendChild(item("‹ القائمة الرئيسية","",()=>openPanel("h")));
   B.appendChild(item("☀ إبقاء الشاشة مضيئة",WLOK?(S.awake?"✅ مفعّل":"⬜ معطّل"):"غير مدعوم في هذا المتصفح",toggleAwake));
-  B.appendChild(item("🎧 التلاوة والتكرار للحفظ","المنشاوي · الشريم",()=>openPanel("r")));
-  B.appendChild(item("🤲 الأدعية والأذكار","ختم القرآن · الصباح والمساء · السفر · الاستخارة…",()=>{dsel=null;openPanel("d")}));
+  B.appendChild(item("🌙 الوضع الليلي",S.night?"✅ مفعّل":"⬜ معطّل",()=>{S.night=!S.night;save();applyNight();render()}));
   B.appendChild(item("📖 تفسير السعدي عند الضغط على الآية",S.tf?"✅ مفعّل":"⬜ معطّل",()=>{S.tf=!S.tf;save();render()}));
   if(WEB)B.appendChild(item("⬇ تحميل التفسير للعمل بدون إنترنت",localStorage.getItem(OK2)?"✅ جاهز":"⏳ لم يكتمل",()=>{try{localStorage.removeItem(OK2)}catch(e){}offlineT(true)}));
   B.appendChild(item("📱 حجم الصفحة",S.fill?"ملء الشاشة":"الصفحة كاملة",toggleFill));
   const n=document.createElement("p");n.style.cssText="font-size:13px;color:#555;line-height:1.7;margin:10px 4px";
-  n.textContent="ملء الشاشة: تكبير الصفحة بحيث يملأ النص عرض الشاشة (مع قص الزخرفة الخارجية). الصفحة كاملة: تظهر الصفحة بالكامل بزخرفتها.";B.appendChild(n);B.appendChild(item("ℹ️ حول البرنامج","فكرة وإعداد · المراجع",()=>openPanel("ab")))}
- else{if(!S.marks.length){B.textContent="لا توجد علامات بعد. اضغط 📍 ثم اضغط على مكان الآية التي وقفت عندها."}
+  n.textContent="ملء الشاشة: تكبير الصفحة بحيث يملأ النص عرض الشاشة (مع قص الزخرفة الخارجية). الصفحة كاملة: تظهر الصفحة بالكامل بزخرفتها.";B.appendChild(n);
+  if(DP)B.appendChild(item("📲 تثبيت التطبيق على الشاشة","",()=>DP.prompt()));
+  if(WEB)B.appendChild(item("⬇ تحميل صفحات المصحف للعمل بدون إنترنت",localStorage.getItem(OK)?"✅ جاهز":"⏳ لم يكتمل",()=>offlineAll()));
+  B.appendChild(item("ℹ️ حول البرنامج","فكرة وإعداد · المراجع",()=>openPanel("ab")))}
+ else{B.appendChild(item("‹ القائمة الرئيسية","",()=>openPanel("h")));if(!S.marks.length){B.textContent="لا توجد علامات بعد. اضغط 📍 ثم اضغط على مكان الآية التي وقفت عندها."}
   S.marks.forEach((m,i)=>{const d=document.createElement("div");d.style.display="flex";
    const it=item((i==0?"⭐ ":"")+(m.i!==undefined&&MM?(()=>{const q=sa(m.i);return"سورة "+SN[q[0]-1]+" — آية "+q[1]})():surahsOf(m.p)[0])+" — صفحة "+m.p,new Date(m.t).toLocaleDateString("ar-EG"),()=>show(m.p,true));it.style.flex="1";
    const x=document.createElement("button");x.className="del";x.textContent="✕";x.onclick=()=>{S.marks.splice(i,1);save();render()};
