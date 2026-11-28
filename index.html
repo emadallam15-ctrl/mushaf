@@ -50,6 +50,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 html.night{filter:invert(.9) hue-rotate(180deg);background:#fff}
 #rc{position:fixed;inset:0;background:var(--bg,#f4efe1);z-index:9;display:none;flex-direction:column;direction:rtl}
 #rc .top{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--g);color:#fff}
+#rc.alarm .top{background:#b00020;animation:fl .7s infinite}@keyframes fl{50%{opacity:.6}}#ralarm{display:none;align-items:center;gap:8px;background:#b00020;color:#fff;padding:9px 12px;font-size:15px;line-height:1.7;flex-wrap:wrap}#ralarm button{background:#fff;color:#b00020;border:0;border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer}
 #rc .top b{flex:1;font-size:15px}
 #rc .top button{background:rgba(255,255,255,.2);border:0;color:#fff;min-height:34px;padding:0 10px;border-radius:8px;font-size:14px;cursor:pointer}
 #rtxt{flex:1;overflow:auto;padding:14px 16px 90px;font-size:27px;line-height:2.5;text-align:justify;font-family:"Traditional Arabic","Scheherazade New","Noto Naskh Arabic","Amiri",serif}
@@ -92,7 +93,7 @@ html.night{filter:invert(.9) hue-rotate(180deg);background:#fff}
 <div id="pl"><div class="r r1"><span id="pt"></span><button id="pprv" title="الآية السابقة">⏮</button><button id="ppp">⏸</button><button id="pnx" title="الآية التالية">⏭</button><button id="pmore">⚙</button><button id="px">✕</button></div>
 <div class="r" id="pr2" style="display:none"><span>كل آية</span><select id="par"></select><span>المقطع</span><select id="prr"></select><button id="prs" style="min-width:auto;padding:0 8px;font-size:13px">[ بداية</button><button id="pre" style="min-width:auto;padding:0 8px;font-size:13px">نهاية ]</button><button id="pclr" style="min-width:auto;padding:0 8px;font-size:13px">إلغاء المقطع</button></div>
 <div class="r" id="pr3" style="display:none"><span>السرعة</span><select id="prate"></select><span>فاصل</span><select id="pgap"></select><span>القارئ</span><select id="prc"></select></div></div>
-<button id="rback" style="display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10;padding:12px 20px;border:0;border-radius:24px;background:var(--g);color:#fff;font-size:16px;box-shadow:0 2px 10px #0006;cursor:pointer">🎙 رجوع للتسميع</button><div id="rc"><div class="top"><b id="rtl">التسميع</b><button id="rpg">📖 الصفحة</button><button id="rx">✕ إغلاق</button></div><div id="rset"></div><div id="rtxt" style="display:none"></div><div id="rbar" style="display:none"><span class="st" id="rst"></span><button id="rhint">💡 تلميح</button><button id="rskip">⏭ تخطّي</button><button id="rpause">⏸ إيقاف</button><button id="rend">إنهاء</button></div></div>
+<button id="rback" style="display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10;padding:12px 20px;border:0;border-radius:24px;background:var(--g);color:#fff;font-size:16px;box-shadow:0 2px 10px #0006;cursor:pointer">🎙 رجوع للتسميع</button><div id="rc"><div class="top"><b id="rtl">التسميع</b><button id="rpg">📖 الصفحة</button><button id="rx">✕ إغلاق</button></div><div id="ralarm"></div><div id="rset"></div><div id="rtxt" style="display:none"></div><div id="rbar" style="display:none"><span class="st" id="rst"></span><button id="rhint">💡 تلميح</button><button id="rskip">⏭ تخطّي</button><button id="rpause">⏸ إيقاف</button><button id="rend">إنهاء</button></div></div>
 <div id="toast"></div>
 <div id="dl"></div>
 <script src="map.js"></script>
@@ -429,7 +430,7 @@ function findSeq(q,need){const k=q.length,out=[],N=GN.length-k;
  for(let i=0;i<=N;i++){let sc=0,bad=0;for(let j=0;j<k;j++){if(wmatch(GN[i+j],q[j]))sc++;else if(++bad>k-need)break}if(sc>=need)out.push(i)}return out}
 const needOf=k=>k<=3?k:k<=5?k-1:k-2;
 let RS=null; // جلسة التسميع
-function rcShow(on){$("rc").style.display=on?"flex":"none";if(!on){$("rback").style.display="none";document.body.style.overflow=""}}
+function rcShow(on){$("rc").style.display=on?"flex":"none";if(!on){$("rback").style.display="none";$("ralarm").style.display="none";$("rc").classList.remove("alarm");document.body.style.overflow=""}}
 function openRecSetup(){
  if(!SR){toast("متصفحك لا يدعم التعرّف على الصوت — استخدم Chrome أو Edge");}
  closePanel();rcShow(true);$("rtl").textContent="🎙 التسميع";$("rset").style.display="block";$("rtxt").style.display="none";$("rbar").style.display="none";
@@ -459,7 +460,7 @@ function openRecSetup(){
 function startRec(Q,a,b,mode,lang,opt){
  opt=opt||{auto:false,stop:false};buildGW(Q);
  RS={Q,words:[],arch:[],pos:0,a,b,mode,lang,opt,ok:0,bad:0,hint:0,miss:0,active:true,paused:false,done:0,rec:null,nextAy:a,limit:opt.stop?b:6235,consec:0,heard:[],buf:[],locating:!!opt.auto,bskip:0,curAy:-1};
- $("rset").style.display="none";const T=$("rtxt");T.style.display="block";$("rbar").style.display="flex";T.innerHTML="";
+ $("ralarm").style.display="none";$("rc").classList.remove("alarm");$("rset").style.display="none";const T=$("rtxt");T.style.display="block";$("rbar").style.display="flex";T.innerHTML="";
  if(opt.auto){$("rtl").textContent="🎙 التسميع التلقائي";T.innerHTML='<div id="rloc" style="margin:40px 12px;text-align:center;font-size:19px;line-height:2;color:#555">🎙 ابدأ القراءة من أي موضع في المصحف…<br><small>سأعثر على موضعك من أول كلمات تقولها وأعرض صفحته</small></div>'}
  else{$("rtl").textContent="🎙 "+ayLabel(a)+(b>a?" → آية "+sa(b)[1]:"");
   while(RS.nextAy<=Math.min(RS.limit,a+300))extend(1);
@@ -485,7 +486,7 @@ function advance(){const w=RS.words;if(w[RS.pos]&&w[RS.pos].last){const n=$("n"+
 /* تحديد موضع القارئ تلقائيًا */
 function seat(gi,toks){
  if(RS.words.length)RS.arch=RS.arch.concat(RS.words);
- RS.words=[];RS.pos=0;RS.nextAy=GA[gi];RS.locating=false;RS.consec=0;RS.bskip=0;RS.buf=[];RS.heard=[];RS.curAy=-1;
+ RS.alarm=null;$("ralarm").style.display="none";$("rc").classList.remove("alarm");RS.words=[];RS.pos=0;RS.nextAy=GA[gi];RS.locating=false;RS.consec=0;RS.bskip=0;RS.buf=[];RS.heard=[];RS.curAy=-1;
  $("rtxt").innerHTML="";extend(8);
  const A=GA[gi],K=GK[gi];let idx=RS.words.findIndex(w=>w.ay==A&&w.k==K);if(idx<0)idx=0;
  for(let i=0;i<idx;i++){const w=RS.words[i];if(!w.deco){w.st=2;setW(i,"ok",w.t)}if(w.last){const n=$("n"+i);if(n)n.style.visibility="visible"}}
@@ -494,29 +495,41 @@ function seat(gi,toks){
 function tryLocate(){const b=RS.buf;let s=0;
  if(b[0]==BAS[0]){while(s<4&&b[s]==BAS[s])s++}
  if(b.length<=s)return;
- for(let off=0;off<=3;off++){const q=b.slice(s+off,s+off+8);if(q.length<3)break;
+ for(let off=0;off<=3;off++){const q=b.slice(s+off,s+off+10);if(q.length<3)break;
   const r=findSeq(q,needOf(q.length));
-  if(r.length==1||(r.length>1&&q.length>=8)){toast("وجدت موضعك: "+ayLabel(GA[r[0]]));seat(r[0],b.slice(s+off));return}}
- if(b.length>16)RS.buf=b.slice(-10)}
-function tryReloc(){const n=Math.min(RS.consec,6);if(n<3)return false;const q=RS.heard.slice(-n),c=RS.words[RS.pos],cg=c&&c.g>=0?c.g:0;
- let r=findSeq(q,needOf(n)).filter(g=>g<cg-3||g>cg+6);if(!r.length)return false;
- if(r.length>1){if(n<6)return false;r.sort((x,y)=>Math.abs(x-cg)-Math.abs(y-cg))}
- RS.bad=Math.max(0,RS.bad-n);toast("انتقلت إلى "+ayLabel(GA[r[0]]));seat(r[0],q);return true}
+  if(r.length==1||(r.length>1&&q.length>=10)){toast("وجدت موضعك: "+ayLabel(GA[r[0]]));seat(r[0],b.slice(s+off));return}}
+ if(b.length>18)RS.buf=b.slice(-12)}
+function beep(){try{const A=window.AudioContext||window.webkitAudioContext,x=new A();[0,.28].forEach(t=>{const o=x.createOscillator(),g=x.createGain();o.type="square";o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(x.destination);o.start(x.currentTime+t);o.stop(x.currentTime+t+.18)});setTimeout(()=>{try{x.close()}catch(e){}},900)}catch(e){}try{navigator.vibrate&&navigator.vibrate([250,100,250])}catch(e){}}
+function clearAlarm(){if(!RS||!RS.alarm)return;RS.alarm=null;$("ralarm").style.display="none";$("rc").classList.remove("alarm")}
+function raiseAlarm(gs,q){if(RS.alarm)return;const c=RS.words[RS.pos],cs=sa(c.ay)[0],g=gs[0],qq=sa(GA[g]);
+ RS.alarm={g,q};const A=$("ralarm");A.style.display="flex";
+ A.innerHTML='<div style="flex:1">⚠ <b>تنبيه!</b> هذا الكلام من «'+SN[qq[0]-1]+'» (آية '+ad(qq[1])+') وأنت في «'+SN[cs-1]+'» — ارجع وأكمل من «<b>'+c.t+'</b>»</div>';
+ const b1=document.createElement("button"),b2=document.createElement("button");b1.textContent="أكمل هنا";b2.textContent="↪ انتقل إلى "+SN[qq[0]-1];
+ b1.onclick=clearAlarm;b2.onclick=()=>{const a=RS.alarm;clearAlarm();if(a)seat(a.g,a.q)};A.appendChild(b1);A.appendChild(b2);
+ $("rc").classList.add("alarm");beep()}
+function tryReloc(){const n=Math.min(RS.consec,6);if(n<3)return false;const q=RS.heard.slice(-n),c=RS.words[RS.pos],cg=c&&c.g>=0?c.g:0,cs=sa(c.ay)[0];
+ const all=findSeq(q,needOf(n)).filter(g=>g<cg-3||g>cg+6);if(!all.length)return false;
+ const same=all.filter(g=>sa(GA[g])[0]==cs);
+ // كل المواضع المطابقة في سورة أخرى (متشابه): لا ننقل، ننبّه فقط
+ if(!same.length){raiseAlarm(all,q);return "alarm"}
+ const r=same;if(r.length>1){if(n<6)return false;r.sort((x,y)=>Math.abs(x-cg)-Math.abs(y-cg))}
+ RS.bad=Math.max(0,RS.bad-n);clearAlarm();toast("رجعت إلى "+ayLabel(GA[r[0]]));seat(r[0],q);return "moved"}
 function onWord(R){if(!RS||!RS.active)return;const w=RS.words,c=w[RS.pos];if(!c)return;
  // بسملة أول السورة: تُتجاهل
  if(c.sf&&R==BAS[0]){RS.bskip=3;return}
  if(RS.bskip>0){if(BAS.includes(R)){RS.bskip--;return}RS.bskip=0}
  RS.heard.push(R);if(RS.heard.length>12)RS.heard.shift();
- if(wmatch(c.n,R)){c.st=1;setW(RS.pos,"ok",c.t);RS.ok++;RS.consec=0;return advance()}
+ if(wmatch(c.n,R)){c.st=1;setW(RS.pos,"ok",c.t);RS.ok++;RS.consec=0;clearAlarm();return advance()}
  // تجاوز كلمة أو كلمتين
- if(R.length>=3){for(let j=1;j<=2;j++){const x=w[RS.pos+j];if(x&&!x.deco&&wmatch(x.n,R)){for(let k=0;k<j;k++){const y=w[RS.pos+k];if(y.deco)continue;y.st=3;setW(RS.pos+k,"miss",y.t);RS.miss++}RS.pos+=j;const z=w[RS.pos];z.st=1;setW(RS.pos,"ok",z.t);RS.ok++;RS.consec=0;return advance()}}}
+ if(R.length>=3){for(let j=1;j<=2;j++){const x=w[RS.pos+j];if(x&&!x.deco&&wmatch(x.n,R)){for(let k=0;k<j;k++){const y=w[RS.pos+k];if(y.deco)continue;y.st=3;setW(RS.pos+k,"miss",y.t);RS.miss++}RS.pos+=j;const z=w[RS.pos];z.st=1;setW(RS.pos,"ok",z.t);RS.ok++;RS.consec=0;clearAlarm();return advance()}}}
  // خطأ
  RS.consec++;if(RS.consec>=3&&tryReloc())return;
+ if(RS.alarm)return;
  c.f++;c.heard=R;RS.bad++;
  if(c.f>=3){c.st=3;setW(RS.pos,"miss",c.t);RS.miss++;toast("الكلمة: "+c.t);return advance()}
  setW(RS.pos,"bad",R);updSt()}
-function skipWord(){if(!RS||RS.locating)return;const c=RS.words[RS.pos];if(!c)return;c.st=3;setW(RS.pos,"miss",c.t);RS.miss++;advance()}
-function hintWord(){if(!RS||RS.locating)return;const c=RS.words[RS.pos];if(!c)return;RS.hint++;setW(RS.pos,"w hint cur",c.t);const i=RS.pos;setTimeout(()=>{if(RS&&RS.pos==i&&c.st==0)setW(i,RS.mode=="blank"?"blank cur":"hid cur",c.t)},1800);updSt()}
+function skipWord(){if(!RS||RS.locating)return;clearAlarm();const c=RS.words[RS.pos];if(!c)return;c.st=3;setW(RS.pos,"miss",c.t);RS.miss++;advance()}
+function hintWord(){if(!RS||RS.locating)return;clearAlarm();const c=RS.words[RS.pos];if(!c)return;RS.hint++;setW(RS.pos,"w hint cur",c.t);const i=RS.pos;setTimeout(()=>{if(RS&&RS.pos==i&&c.st==0)setW(i,RS.mode=="blank"?"blank cur":"hid cur",c.t)},1800);updSt()}
 function recStart(){if(!RS||!RS.active||RS.paused||!SR)return;
  const r=new SR();RS.rec=r;r.lang=RS.lang;r.continuous=true;r.interimResults=true;r.maxAlternatives=1;RS.done=0;
  r.onresult=ev=>{if(!RS||RS.rec!==r||RS.paused)return;
@@ -533,7 +546,7 @@ function recStart(){if(!RS||!RS.active||RS.paused||!SR)return;
  r.onend=()=>{if(RS&&RS.rec===r&&RS.active&&!RS.paused)setTimeout(()=>{if(RS&&RS.rec===r&&RS.active&&!RS.paused)recStart()},250)};
  try{r.start()}catch(e){}}
 function recStop(){if(RS&&RS.rec){const r=RS.rec;RS.rec=null;try{r.onend=null;r.abort()}catch(e){}}}
-function finishRec(){recStop();RS.active=false;$("rback").style.display="none";$("rc").style.display="flex";
+function finishRec(){recStop();RS.active=false;clearAlarm();$("rback").style.display="none";$("rc").style.display="flex";
  const all=RS.arch.concat(RS.words).filter(x=>!x.deco&&(x.st==1||x.st==3)),w=all.length,ok=all.filter(x=>x.st==1).length,pct=w?Math.round(ok/w*100):0;
  $("rst").textContent="";const T=$("rtxt");const d=document.createElement("div");d.style.cssText="margin:16px auto;padding:14px;border-radius:14px;background:#fff;border:2px solid var(--g);text-align:center;font-size:18px;line-height:2;font-family:inherit";
  d.innerHTML=w?"<b style='color:var(--g);font-size:22px'>"+(pct>=90?"ما شاء الله، أحسنت! 🌟":pct>=60?"جيّد، واصل المراجعة 👍":"راجع المحفوظ وأعد المحاولة 📖")+"</b><br>الصحيح: "+ok+" من "+w+" ("+pct+"%)<br>أخطاء النطق: "+RS.bad+" · تلميحات: "+RS.hint+" · كلمات تخطّيتها/نسيتها: "+RS.miss+"<br>":"<b>لم تُسجَّل أي كلمة بعد.</b><br>";
