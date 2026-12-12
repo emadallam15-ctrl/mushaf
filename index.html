@@ -144,6 +144,7 @@ const norm=s=>s.replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآٱ]/g,"ا")
 const KEY="mushaf_madinah_v1";
 let S={page:1,marks:[],vw:"img",tfs:26,asp:1,zi:2,awake:true,fill:true,tf:true,fs:19,night:false,tsD:"سبحان الله",tsC:0,tsT:33,tsR:0,tsTot:{},rc:"Minshawy_Murattal_128kbps",rate:1,ar:1,rr:1,gap:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+if(LANG!="en"&&!S.enFix){S.en=false;S.enFix=1}
 S.marks=S.marks.filter(m=>m&&m.p).map(m=>{if(m.h===undefined){m.y=(m.y||0.5)-0.0227;m.h=0.0453}return m});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",2200)}
@@ -771,7 +772,7 @@ function wakeOff(){try{if(WL)WL.release()}catch(e){}WL=null}
 async function toggleAwake(){S.awake=!S.awake;save();
  if(S.awake){const ok=await wakeOn();toast(ok?"الشاشة ستبقى مضيئة أثناء استخدام التطبيق":WLOK?"تعذّر تفعيلها الآن — جرّب بعد لمس الشاشة":"المتصفح لا يدعم هذه الخاصية")}
  else{wakeOff();toast("تم إيقاف إبقاء الشاشة مضيئة")}render()}
-function toggleLang(){const en=LANG!="en";try{localStorage.setItem("mushaf_lang",en?"en":"ar")}catch(e){}if(en&&S.en===undefined)S.en=true;save();location.reload()}
+function toggleLang(){const en=LANG!="en";try{localStorage.setItem("mushaf_lang",en?"en":"ar")}catch(e){}S.en=en;save();location.reload()}
 function toggleFill(){S.fill=!S.fill;save();applyZoom();toast(S.fill?"ملء الشاشة":"الصفحة كاملة");render()}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"&&S.awake)wakeOn()});
 document.addEventListener("pointerdown",()=>{if(S.awake&&!WL)wakeOn()},{passive:true});
