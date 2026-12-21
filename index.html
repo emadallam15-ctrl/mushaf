@@ -264,7 +264,7 @@ W.addEventListener("click",e=>{if(armed||!(S.tf||S.en)||!MM||S.page>LAST)return;
 /* وضع صفحات النص بالتجويد الملون */
 let TJP=null;
 function loadTJ(){if(window.TJ)return Promise.resolve(window.TJ);
- if(!TJP)TJP=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="tj.js";sc.onload=()=>ok(window.TJ);sc.onerror=()=>{TJP=null;no()};document.head.appendChild(sc)});return TJP}
+ if(!TJP)TJP=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="tj2.js";sc.onload=()=>ok(window.TJ);sc.onerror=()=>{TJP=null;no()};document.head.appendChild(sc)});return TJP}
 const tvOn=p=>S.vw=="tj"&&p<=LAST&&!!MM;
 const LEG='<div class="lgd">'+[["#8B0000","مد لازم"],["#E0001B","مد واجب"],["#F07800","مد جائز"],["#B8860B","مد طبيعي"],["#139A3A","غنة وإخفاء وإدغام بغنة وإقلاب"],["#1E7FD8","قلقلة"],["#9A9A9A","لا يُلفظ"]].map(x=>'<span><b style="background:'+x[0]+'"></b>'+(window.TRX?window.TRX(x[1]):x[1])+'</span>').join("")+'</div>';
 function applyTV(){$("tv").style.fontSize=S.tfs+"px";$("tv").style.setProperty("--tvf",S.tfs+"px")}
@@ -759,7 +759,7 @@ async function offlineAll(){
 if(WEB&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(async()=>{await offlineAll();offlineT()}).catch(()=>{});
 async function offlineT(show){
  if(!WEB||!("caches" in window)||localStorage.getItem(OK2))return;
- const c=await caches.open(CN),bar=$("dl"),L=["map.js","q2.js","ad.js","qs.js","tj.js","AmiriQuran.woff"];if(LANG=="en"||S.en)L.push("en.js","en-ui.js");for(let k=1;k<=TS.length;k++)L.push("tf"+k+".json");let fail=0;
+ const c=await caches.open(CN),bar=$("dl"),L=["map.js","q2.js","ad.js","qs.js","tj2.js","AmiriQuran.woff"];if(LANG=="en"||S.en)L.push("en.js","en-ui.js");for(let k=1;k<=TS.length;k++)L.push("tf"+k+".json");let fail=0;
  if(show)bar.style.display="block";
  for(let k=0;k<L.length;k++){if(show)bar.textContent="جاري تحميل التفسير… "+Math.round(k/L.length*100)+"%";
   try{if(!(await c.match(L[k]))){const r=await fetch(L[k]);if(!r.ok)throw 0;await c.put(L[k],r)}}catch(e){fail++}}
