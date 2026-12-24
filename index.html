@@ -57,6 +57,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 #tv .ay.sel{background:#e3f0ff}#tv .ay.mk{background:rgba(255,196,0,.45)}#tv .ay.pl{background:rgba(30,150,255,.28)}
 #tv .en{color:#7a6320;white-space:nowrap}
 #tv .pg{text-align:center;font-size:13px;font-family:system-ui,sans-serif;color:#9a8a5a;border-top:1px dashed #d8cca4;margin-top:12px;padding-top:4px}
+#lgb{position:fixed;top:48px;left:0;right:0;z-index:5;display:none;align-items:center;background:#fbf7e9;border-bottom:1px solid #e0d6b8;direction:rtl;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#lgs{flex:1;display:flex;flex-wrap:wrap;justify-content:center;gap:3px 12px;padding:5px 4px 5px 2px;font:12px system-ui,sans-serif;color:#444}
+#lgs span{display:inline-flex;align-items:center;gap:5px;flex:none}
+#lgs b{display:inline-block;width:12px;height:12px;border-radius:3px}
+#lgb button,#lgo{background:none;border:0;font:15px system-ui;color:#555;padding:4px 8px;cursor:pointer;align-self:flex-start}
+#lgo{position:fixed;top:54px;right:6px;z-index:5;display:none;background:rgba(251,247,233,.92);border:1px solid #d9cfae;border-radius:14px;padding:2px 9px;font-size:14px}
+html.enu #lgb{direction:ltr}
 #tv .lgd{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font:12.5px system-ui,sans-serif;color:#555;margin-top:8px}
 #tv .lgd b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:4px;vertical-align:middle}
 #view{overflow-anchor:none}
@@ -120,6 +127,7 @@ html.enu #tabs{direction:ltr}html.enu #as{direction:ltr}html.enu #rtxt{direction
  <button id="bZi" title="تكبير">+</button>
 </div>
 <div id="view"><div id="wrap"><img id="im" alt=""><div id="hl"></div><div id="phl"></div></div><div id="tv"></div></div>
+<div id="lgb"><div id="lgs"></div><button id="lgx" title="إخفاء دليل الألوان">▴</button></div><button id="lgo" title="إظهار دليل الألوان">🎨 ▾</button>
 <div id="as"><button id="asb">▶ تمرير تلقائي</button><span id="asp"><button data-s="0">بطيء</button><button data-s="1">متوسط</button><button data-s="2">سريع</button></span></div>
 <div id="panel">
  <div id="tabs"><button data-t="h">‹ القائمة</button><button data-t="s">السور</button><button data-t="j">الأجزاء</button><button data-t="a">آية/كلمة</button><button data-t="q">الأرباع</button><button data-t="p">صفحة</button></div>
@@ -266,11 +274,13 @@ let TJP=null;
 function loadTJ(){if(window.TJ)return Promise.resolve(window.TJ);
  if(!TJP)TJP=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="tj2.js";sc.onload=()=>ok(window.TJ);sc.onerror=()=>{TJP=null;no()};document.head.appendChild(sc)});return TJP}
 const tvOn=p=>S.vw=="tj"&&p<=LAST&&!!MM;
-const LEG='<div class="lgd">'+[["#8B0000","مد لازم"],["#E0001B","مد واجب"],["#F07800","مد جائز"],["#B8860B","مد طبيعي"],["#139A3A","غنة وإخفاء وإدغام بغنة وإقلاب"],["#1E7FD8","قلقلة"],["#9A9A9A","لا يُلفظ"]].map(x=>'<span><b style="background:'+x[0]+'"></b>'+(window.TRX?window.TRX(x[1]):x[1])+'</span>').join("")+'</div>';
+const LEG='<div class="lgd">'+[["#8B0000","مد لازم"],["#E0001B","مد واجب"],["#F07800","مد جائز"],["#B8860B","مد طبيعي"],["#139A3A","غنة وإخفاء وإدغام بغنة وإقلاب"],["#1E7FD8","قلقلة"],["#9A9A9A","لا يُلفظ"]].map(x=>'<span><b style="background:'+x[0]+'"></b>'+x[1]+'</span>').join("")+'</div>';
 function applyTV(){$("tv").style.fontSize=S.tfs+"px";$("tv").style.setProperty("--tvf",S.tfs+"px")}
+function lgUI(){const on=$("tv").classList.contains("on"),c=!!S.lgc;$("lgb").style.display=on&&!c?"flex":"none";$("lgo").style.display=on&&c?"block":"none";$("view").style.top=on&&!c?(48+$("lgb").offsetHeight)+"px":"48px"}
+(function(){const m=LEG.match(/<span>.*<\/span>/);$("lgs").innerHTML=m?m[0]:"";$("lgx").onclick=()=>{S.lgc=true;save();lgUI()};$("lgo").onclick=()=>{S.lgc=false;save();lgUI()}})();
 function setView(on){const tv=$("tv");if(!on&&!tv.classList.contains("on"))return;
  tv.classList.toggle("on",on);$("wrap").style.display=on?"none":"";$("as").style.display=on?"flex":"none";if(!on)asStop();
- if(on){$("view").style.overflowX="hidden";$("view").style.touchAction="pan-y";applyTV()}else applyZoom()}
+ if(on){$("view").style.overflowX="hidden";$("view").style.touchAction="pan-y";applyTV()}else applyZoom();lgUI()}
 let tvA=0,tvB=0,tvRaf=0;
 function pageHTML(p,T,leg){const a=PSI[p-1],b=PSI[p],mks=new Set(S.marks.filter(m=>m.p==p&&m.i!==undefined).map(m=>m.i)),en=LANG=="en",vd=n=>String(n).replace(/\d/g,x=>"٠١٢٣٤٥٦٧٨٩"[x]),dg=n=>en?String(n):vd(n),E=!!(S.en&&window.EN);let h="",open=false;
  for(let i=a;i<b;i++){const q=sa(i),s=q[0],n=q[1];
@@ -280,7 +290,7 @@ function pageHTML(p,T,leg){const a=PSI[p-1],b=PSI[p],mks=new Set(S.marks.filter(
   if(!open){h+='<div class="tx">';open=true}
   h+=sp}
  if(open)h+="</div>";
- return'<section class="pgw" data-p="'+p+'">'+h+'<div class="pg">'+(en?'Page ':'صفحة ')+dg(p)+'</div>'+(leg?LEG:"")+'</section>'}
+ return'<section class="pgw" data-p="'+p+'">'+h+'<div class="pg">'+(en?'Page ':'صفحة ')+dg(p)+'</div></section>'}
 async function renderTV(p,focus){const my=tok;let T;
  try{T=await loadTJ()}catch(e){toast("تعذّر تحميل نص التجويد — يحتاج اتصالًا مرة واحدة");S.vw="img";save();setView(false);show(p,focus);return}
  if(S.en)try{await loadEN()}catch(e){}

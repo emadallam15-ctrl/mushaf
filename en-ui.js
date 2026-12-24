@@ -16,7 +16,7 @@ var D={
 "تعذّر تحميل الترجمة — يحتاج اتصالًا بالإنترنت مرة واحدة":"Couldn't load the translation — it needs an internet connection once",
 "تفسير السعدي (بالعربية)":"Tafsir as-Sa'di (in Arabic)",
 "تعذّر تحديد موضع هذه الآية — استخدم 📍 من الشريط العلوي":"Couldn't locate this verse — use 📍 from the top bar",
-"مد لازم":"Madd lāzim (6 counts)","مد واجب":"Madd wājib (4–5)","مد جائز":"Madd jā'iz (2–4–6)","مد طبيعي":"Madd ṭabī'ī (2)","غنة وإخفاء وإدغام بغنة وإقلاب":"Ghunnah, ikhfā', idghām with ghunnah, iqlāb","قلقلة":"Qalqalah","لا يُلفظ":"Silent letter",
+"مد لازم":"Madd lāzim (6)","مد واجب":"Madd wājib (4–5)","مد جائز":"Madd jā'iz (2–4–6)","مد طبيعي":"Madd ṭabī'ī (2)","غنة وإخفاء وإدغام بغنة وإقلاب":"Ghunnah · ikhfā' · idghām · iqlāb","قلقلة":"Qalqalah","لا يُلفظ":"Silent",
 "تعذّر تحميل نص التجويد — يحتاج اتصالًا مرة واحدة":"Couldn't load the tajweed text — needs an internet connection once",
 "وصلت لنهاية المصحف":"You've reached the end of the Mushaf",
 "صفحات النص بالتجويد الملون":"Colour-coded tajweed text pages","صور مصحف المدينة":"Madinah Mushaf page images",
