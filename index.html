@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="ar" dir="rtl" translate="no"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
 <title>مصحف المدينة</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f5c46">
@@ -126,7 +127,7 @@ html.enu #tabs{direction:ltr}html.enu #as{direction:ltr}html.enu #rtxt{direction
  <button id="bZo" title="تصغير">−</button>
  <button id="bZi" title="تكبير">+</button>
 </div>
-<div id="view"><div id="wrap"><img id="im" alt=""><div id="hl"></div><div id="phl"></div></div><div id="tv"></div></div>
+<div id="view"><div id="wrap"><img id="im" alt=""><div id="hl"></div><div id="phl"></div></div><div id="tv" lang="ar" translate="no" class="notranslate"></div></div>
 <div id="lgb"><div id="lgs"></div><button id="lgx" title="إخفاء دليل الألوان">▴</button></div><button id="lgo" title="إظهار دليل الألوان">🎨 ▾</button>
 <div id="as"><button id="asb">▶ تمرير تلقائي</button><span id="asp"><button data-s="0">بطيء</button><button data-s="1">متوسط</button><button data-s="2">سريع</button></span></div>
 <div id="panel">
@@ -239,7 +240,7 @@ async function openT(i){if(i<0||i>6235)return;tcur=i;tvSel(i);const[s,a]=sa(i),B
  const wE=!!S.en,wT=!!S.tf;
  const pe=wE?loadEN().catch(()=>null):null,pt=wT?loadT(s).catch(()=>undefined):null;
  const E=pe?await pe:null,g=pt?await pt:null;if(tcur!=i)return;B.textContent="";
- if(wE){if(E){const d=document.createElement("div");d.className="enb";d.lang="en";d.innerHTML=enHTML(i);B.appendChild(d);
+ if(wE){if(E){const d=document.createElement("div");d.className="enb";d.lang="en";d.translate=false;d.innerHTML=enHTML(i);B.appendChild(d);
    const f=enFoot(i);if(f)B.appendChild(f);
    const sr=document.createElement("div");sr.className="src";sr.textContent="Translation: Saheeh International — Noor International Center edition (v"+E.v+"), via QuranEnc.com";B.appendChild(sr)}
   else{const d=document.createElement("div");d.className="nt";d.textContent="تعذّر تحميل الترجمة — يحتاج اتصالًا بالإنترنت مرة واحدة";B.appendChild(d)}}
@@ -286,7 +287,7 @@ function pageHTML(p,T,leg){const a=PSI[p-1],b=PSI[p],mks=new Set(S.marks.filter(
  for(let i=a;i<b;i++){const q=sa(i),s=q[0],n=q[1];
   if(n==1){if(open){h+="</div>";open=false}h+='<div class="tvs">سورة '+SNA[s-1]+(en&&window.ENS?'<small>'+SN[s-1]+' · '+window.ENS[s-1][1]+'</small>':'')+'</div>';if(s!=1&&s!=9)h+='<div class="tvb">'+T.b+'</div>'}
   const sp='<span class="ay'+(mks.has(i)?" mk":"")+'" data-i="'+i+'">'+T.a[i]+' <span class="en">﴿'+vd(n)+'﴾</span></span> ';
-  if(E){h+='<div class="tx">'+sp+'</div><div class="tr" data-i="'+i+'"><b style="color:var(--g)">'+n+'.</b> '+enHTML(i)+'</div>';continue}
+  if(E){h+='<div class="tx">'+sp+'</div><div class="tr" lang="en" translate="no" data-i="'+i+'"><b style="color:var(--g)">'+n+'.</b> '+enHTML(i)+'</div>';continue}
   if(!open){h+='<div class="tx">';open=true}
   h+=sp}
  if(open)h+="</div>";
