@@ -292,7 +292,7 @@ W.addEventListener("click",e=>{if(armed||!(S.tf||S.en)||!MM||S.page>LAST)return;
 let TJP=null;
 function loadJS(src){return new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 function loadTJ(){if(window.TJ&&window.LY)return Promise.resolve(window.TJ);
- if(!TJP)TJP=Promise.all([window.TJ?0:loadJS("tj2.js"),window.LY?0:loadJS("ly.js").catch(()=>0)]).then(()=>window.TJ,e=>{TJP=null;throw e});return TJP}
+ if(!TJP)TJP=Promise.all([window.TJ?0:loadJS("tj2.js"),window.LY?0:loadJS("ly2.js").catch(()=>0)]).then(()=>window.TJ,e=>{TJP=null;throw e});return TJP}
 const tvOn=p=>S.vw=="tj"&&p<=LAST&&!!MM;
 const LEG='<div class="lgd">'+[["#8B0000","مد لازم"],["#E0001B","مد واجب"],["#F07800","مد جائز"],["#B8860B","مد طبيعي"],["#139A3A","غنة وإخفاء وإدغام بغنة وإقلاب"],["#1E7FD8","قلقلة"],["#9A9A9A","لا يُلفظ"]].map(x=>'<span><b style="background:'+x[0]+'"></b>'+x[1]+'</span>').join("")+'</div>';
 function applyTV(){const t=$("tv");if(tvLines()){const w=Math.min(760,$("view").clientWidth||innerWidth)-24,f=Math.floor(w/LMW*S.tfs/26*100)/100;t.style.fontSize=f+"px";t.style.setProperty("--tvf",f+"px");t.style.setProperty("--W",(w*.985).toFixed(1)+"px");t.style.setProperty("--f",f+"px");t.classList.add("fl")}else{t.classList.remove("fl");t.style.fontSize=S.tfs+"px";t.style.setProperty("--tvf",S.tfs+"px")}}
@@ -808,7 +808,7 @@ async function offlineAll(){
 if(WEB&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(async()=>{await offlineAll();offlineT()}).catch(()=>{});
 async function offlineT(show){
  if(!WEB||!("caches" in window)||localStorage.getItem(OK2))return;
- const c=await caches.open(CN),bar=$("dl"),L=["map.js","q2.js","ad.js","qs.js","tj2.js","ly.js","AmiriQuran.woff"];if(LANG=="en"||S.en)L.push("en.js","en-ui.js");for(let k=1;k<=TS.length;k++)L.push("tf"+k+".json");let fail=0;
+ const c=await caches.open(CN),bar=$("dl"),L=["map.js","q2.js","ad.js","qs.js","tj2.js","ly2.js","AmiriQuran.woff"];if(LANG=="en"||S.en)L.push("en.js","en-ui.js");for(let k=1;k<=TS.length;k++)L.push("tf"+k+".json");let fail=0;
  if(show)bar.style.display="block";
  for(let k=0;k<L.length;k++){if(show)bar.textContent="جاري تحميل التفسير… "+Math.round(k/L.length*100)+"%";
   try{if(!(await c.match(L[k]))){const r=await fetch(L[k]);if(!r.ok)throw 0;await c.put(L[k],r)}}catch(e){fail++}}
