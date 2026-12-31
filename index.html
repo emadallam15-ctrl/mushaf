@@ -318,7 +318,7 @@ function pageLines(p,T,mks,en,vd,dg){let h="";
   else{const f=L[1],parts=[];
    for(let k=0;k<f.length;k+=4){const i=f[k],w=tjw(i).slice(f[k+1],f[k+1]+f[k+2]).join(" "),n=sa(i)[1];
     parts.push('<span class="ay'+(mks.has(i)?" mk":"")+'" data-i="'+i+'">'+w+(f[k+3]?'<span class="en">﴿'+vd(n)+'﴾</span>':'')+'</span>')}
-   h+='<div class="ln'+(L[2]<10.5?" sh":"")+'" style="--n:'+L[2]+'">'+parts.join(" ")+'</div>'}}
+   h+='<div class="ln'+(L[2]<9.6?" sh":"")+'" style="--n:'+L[2]+'">'+parts.join(" ")+'</div>'}}
  return'<section class="pgw fl" data-p="'+p+'">'+h+'<div class="pg">'+(en?'Page ':'صفحة ')+dg(p)+'</div></section>'}
 function pageHTML(p,T,leg){const a=PSI[p-1],b=PSI[p],mks=new Set(S.marks.filter(m=>m.p==p&&m.i!==undefined).map(m=>m.i)),en=LANG=="en",vd=n=>String(n).replace(/\d/g,x=>"٠١٢٣٤٥٦٧٨٩"[x]),dg=n=>en?String(n):vd(n),E=!!(S.en&&window.EN);let h="",open=false;
  if(tvLines()&&window.LY[p])return pageLines(p,T,mks,en,vd,dg);
